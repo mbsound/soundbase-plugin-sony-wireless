@@ -1,0 +1,1461 @@
+{
+  "manifestVersion": 1,
+  "id": "sony-dwx",
+  "name": "Sony DWX Digital Wireless",
+  "version": "0.1.0",
+  "license": "MIT",
+  "platforms": [
+    "darwin-arm64",
+    "darwin-x64",
+    "win32-x64"
+  ],
+  "repository": "https://github.com/mbsound/soundbase-plugin-sony-wireless",
+  "maintainers": [
+    {
+      "name": "Matt Bell",
+      "email": "matt@mbsound.org"
+    }
+  ],
+  "contract": {
+    "core": "1.5",
+    "modules": {
+      "ChannelMonitoring": "1.1",
+      "PropertyControl": "1.1"
+    }
+  },
+  "runtime": {
+    "type": "node",
+    "entrypoint": "main.js"
+  },
+  "deployment": [
+    "managed"
+  ],
+  "template": {
+    "name": "soundbase-plugin-template",
+    "version": "1.0.22"
+  },
+  "products": [
+    {
+      "deviceTypeId": "plugin:sony-dwx/dwr-r03d",
+      "manufacturer": {
+        "id": "sony",
+        "name": "Sony"
+      },
+      "model": {
+        "id": "dwr-r03d",
+        "name": "DWR-R03D",
+        "displayName": "Sony DWR-R03D"
+      },
+      "family": {
+        "id": "sony-dwx",
+        "name": "DWX"
+      },
+      "capabilities": {
+        "meters": true,
+        "name": true,
+        "frequency": true,
+        "battery": true
+      },
+      "traits": {
+        "isReceiver": true,
+        "isRackDevice": true,
+        "channelCount": 2
+      },
+      "channelName": {
+        "maxLength": 16,
+        "uppercase": false,
+        "allowsSpaces": true,
+        "allowedChars": "^[\\x20-\\x7E]*$"
+      },
+      "layout": {
+        "meterStyle": "bar",
+        "channel": [
+          {
+            "type": "meter",
+            "bind": "meters.rf1",
+            "metric": "RF_LEVEL",
+            "label": "RF A"
+          },
+          {
+            "type": "meter",
+            "bind": "meters.rf2",
+            "metric": "RF_LEVEL",
+            "label": "RF B"
+          },
+          {
+            "type": "meter",
+            "bind": "meters.af",
+            "metric": "AUDIO_LEVEL",
+            "label": "AF"
+          },
+          {
+            "type": "meter",
+            "bind": "meters.lqi",
+            "metric": "QUALITY",
+            "label": "Q"
+          },
+          {
+            "type": "value",
+            "bind": "frequency",
+            "format": "frequency",
+            "unit": "MHz"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.groupChannel",
+            "label": "Preset",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.txName",
+            "label": "Transmitter",
+            "format": "text"
+          },
+          {
+            "type": "battery",
+            "bind": "battery"
+          },
+          {
+            "type": "text",
+            "text": "Battery",
+            "region": "footer"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.alerts",
+            "label": "Alerts",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.band",
+            "label": "Band",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.codecMode",
+            "label": "Codec Mode",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.encryption",
+            "label": "Encryption",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.txType",
+            "label": "Transmitter Type",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.txPower",
+            "label": "RF Power",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.txAtt",
+            "label": "Input Attenuation",
+            "format": "integer",
+            "unit": "dB",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.txInput",
+            "label": "Input Level",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "indicator",
+            "bind": "x.sony-dwx.txPhantom",
+            "label": "Phantom Power",
+            "tone": "warning",
+            "region": "detail"
+          },
+          {
+            "type": "indicator",
+            "bind": "x.sony-dwx.txSleep",
+            "label": "Transmitter Asleep",
+            "tone": "warning",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.batteryVolts",
+            "label": "Battery Voltage",
+            "format": "text",
+            "unit": "V",
+            "region": "detail"
+          },
+          {
+            "type": "indicator",
+            "bind": "x.sony-dwx.rfRemote",
+            "label": "Cross Remote",
+            "tone": "success",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.ql",
+            "label": "Quality Level",
+            "format": "integer",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.txFirmware",
+            "label": "Transmitter Firmware",
+            "format": "text",
+            "region": "detail"
+          }
+        ],
+        "device": [
+          {
+            "type": "value",
+            "bind": "deviceName",
+            "label": "Receiver"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.model",
+            "label": "Model",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.firmware",
+            "label": "Firmware",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.region",
+            "label": "Region",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.ipAddress",
+            "label": "IP Address",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.wordSync",
+            "label": "Word Sync",
+            "format": "text"
+          },
+          {
+            "type": "indicator",
+            "bind": "connection.connected",
+            "label": "Link",
+            "tone": "success"
+          }
+        ]
+      }
+    },
+    {
+      "deviceTypeId": "plugin:sony-dwx/dwr-r02d",
+      "manufacturer": {
+        "id": "sony",
+        "name": "Sony"
+      },
+      "model": {
+        "id": "dwr-r02d",
+        "name": "DWR-R02D",
+        "displayName": "Sony DWR-R02D"
+      },
+      "family": {
+        "id": "sony-dwx",
+        "name": "DWX"
+      },
+      "capabilities": {
+        "meters": true,
+        "name": true,
+        "frequency": true,
+        "battery": true
+      },
+      "traits": {
+        "isReceiver": true,
+        "isRackDevice": true,
+        "channelCount": 2
+      },
+      "channelName": {
+        "maxLength": 16,
+        "uppercase": false,
+        "allowsSpaces": true,
+        "allowedChars": "^[\\x20-\\x7E]*$"
+      },
+      "layout": {
+        "meterStyle": "bar",
+        "channel": [
+          {
+            "type": "meter",
+            "bind": "meters.rf1",
+            "metric": "RF_LEVEL",
+            "label": "RF A"
+          },
+          {
+            "type": "meter",
+            "bind": "meters.rf2",
+            "metric": "RF_LEVEL",
+            "label": "RF B"
+          },
+          {
+            "type": "meter",
+            "bind": "meters.af",
+            "metric": "AUDIO_LEVEL",
+            "label": "AF"
+          },
+          {
+            "type": "meter",
+            "bind": "meters.lqi",
+            "metric": "QUALITY",
+            "label": "Q"
+          },
+          {
+            "type": "value",
+            "bind": "frequency",
+            "format": "frequency",
+            "unit": "MHz"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.groupChannel",
+            "label": "Preset",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.txName",
+            "label": "Transmitter",
+            "format": "text"
+          },
+          {
+            "type": "battery",
+            "bind": "battery"
+          },
+          {
+            "type": "text",
+            "text": "Battery",
+            "region": "footer"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.alerts",
+            "label": "Alerts",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.band",
+            "label": "Band",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.encryption",
+            "label": "Encryption",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.txType",
+            "label": "Transmitter Type",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.txPower",
+            "label": "RF Power",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.txAtt",
+            "label": "Input Attenuation",
+            "format": "integer",
+            "unit": "dB",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.txInput",
+            "label": "Input Level",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "indicator",
+            "bind": "x.sony-dwx.txPhantom",
+            "label": "Phantom Power",
+            "tone": "warning",
+            "region": "detail"
+          },
+          {
+            "type": "indicator",
+            "bind": "x.sony-dwx.txSleep",
+            "label": "Transmitter Asleep",
+            "tone": "warning",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.batteryVolts",
+            "label": "Battery Voltage",
+            "format": "text",
+            "unit": "V",
+            "region": "detail"
+          },
+          {
+            "type": "indicator",
+            "bind": "x.sony-dwx.rfRemote",
+            "label": "Cross Remote",
+            "tone": "success",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.outputLevel",
+            "label": "Analog Output",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.ql",
+            "label": "Quality Level",
+            "format": "integer",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.txFirmware",
+            "label": "Transmitter Firmware",
+            "format": "text",
+            "region": "detail"
+          }
+        ],
+        "device": [
+          {
+            "type": "value",
+            "bind": "deviceName",
+            "label": "Receiver"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.model",
+            "label": "Model",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.firmware",
+            "label": "Firmware",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.region",
+            "label": "Region",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.ipAddress",
+            "label": "IP Address",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.wordSync",
+            "label": "Word Sync",
+            "format": "text"
+          },
+          {
+            "type": "indicator",
+            "bind": "connection.connected",
+            "label": "Link",
+            "tone": "success"
+          }
+        ]
+      }
+    },
+    {
+      "deviceTypeId": "plugin:sony-dwx/dwr-r02dn",
+      "manufacturer": {
+        "id": "sony",
+        "name": "Sony"
+      },
+      "model": {
+        "id": "dwr-r02dn",
+        "name": "DWR-R02DN",
+        "displayName": "Sony DWR-R02DN"
+      },
+      "family": {
+        "id": "sony-dwx",
+        "name": "DWX"
+      },
+      "capabilities": {
+        "meters": true,
+        "name": true,
+        "frequency": true,
+        "battery": true
+      },
+      "traits": {
+        "isReceiver": true,
+        "isRackDevice": true,
+        "channelCount": 2
+      },
+      "channelName": {
+        "maxLength": 16,
+        "uppercase": false,
+        "allowsSpaces": true,
+        "allowedChars": "^[\\x20-\\x7E]*$"
+      },
+      "layout": {
+        "meterStyle": "bar",
+        "channel": [
+          {
+            "type": "meter",
+            "bind": "meters.rf1",
+            "metric": "RF_LEVEL",
+            "label": "RF A"
+          },
+          {
+            "type": "meter",
+            "bind": "meters.rf2",
+            "metric": "RF_LEVEL",
+            "label": "RF B"
+          },
+          {
+            "type": "meter",
+            "bind": "meters.af",
+            "metric": "AUDIO_LEVEL",
+            "label": "AF"
+          },
+          {
+            "type": "meter",
+            "bind": "meters.lqi",
+            "metric": "QUALITY",
+            "label": "Q"
+          },
+          {
+            "type": "value",
+            "bind": "frequency",
+            "format": "frequency",
+            "unit": "MHz"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.groupChannel",
+            "label": "Preset",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.txName",
+            "label": "Transmitter",
+            "format": "text"
+          },
+          {
+            "type": "battery",
+            "bind": "battery"
+          },
+          {
+            "type": "text",
+            "text": "Battery",
+            "region": "footer"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.alerts",
+            "label": "Alerts",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.band",
+            "label": "Band",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.codecMode",
+            "label": "Codec Mode",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.encryption",
+            "label": "Encryption",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.txType",
+            "label": "Transmitter Type",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.txPower",
+            "label": "RF Power",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.txAtt",
+            "label": "Input Attenuation",
+            "format": "integer",
+            "unit": "dB",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.txInput",
+            "label": "Input Level",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "indicator",
+            "bind": "x.sony-dwx.txPhantom",
+            "label": "Phantom Power",
+            "tone": "warning",
+            "region": "detail"
+          },
+          {
+            "type": "indicator",
+            "bind": "x.sony-dwx.txSleep",
+            "label": "Transmitter Asleep",
+            "tone": "warning",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.batteryVolts",
+            "label": "Battery Voltage",
+            "format": "text",
+            "unit": "V",
+            "region": "detail"
+          },
+          {
+            "type": "indicator",
+            "bind": "x.sony-dwx.rfRemote",
+            "label": "Cross Remote",
+            "tone": "success",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.outputLevel",
+            "label": "Analog Output",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.ql",
+            "label": "Quality Level",
+            "format": "integer",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.txFirmware",
+            "label": "Transmitter Firmware",
+            "format": "text",
+            "region": "detail"
+          }
+        ],
+        "device": [
+          {
+            "type": "value",
+            "bind": "deviceName",
+            "label": "Receiver"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.model",
+            "label": "Model",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.firmware",
+            "label": "Firmware",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.region",
+            "label": "Region",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.ipAddress",
+            "label": "IP Address",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.wordSync",
+            "label": "Word Sync",
+            "format": "text"
+          },
+          {
+            "type": "indicator",
+            "bind": "connection.connected",
+            "label": "Link",
+            "tone": "success"
+          }
+        ]
+      }
+    },
+    {
+      "deviceTypeId": "plugin:sony-dwx/dwr-r01d",
+      "manufacturer": {
+        "id": "sony",
+        "name": "Sony"
+      },
+      "model": {
+        "id": "dwr-r01d",
+        "name": "DWR-R01D",
+        "displayName": "Sony DWR-R01D"
+      },
+      "family": {
+        "id": "sony-dwx",
+        "name": "DWX"
+      },
+      "capabilities": {
+        "meters": true,
+        "name": true,
+        "frequency": true,
+        "battery": true
+      },
+      "traits": {
+        "isReceiver": true,
+        "isRackDevice": true,
+        "channelCount": 2
+      },
+      "channelName": {
+        "maxLength": 16,
+        "uppercase": false,
+        "allowsSpaces": true,
+        "allowedChars": "^[\\x20-\\x7E]*$"
+      },
+      "layout": {
+        "meterStyle": "bar",
+        "channel": [
+          {
+            "type": "meter",
+            "bind": "meters.rf1",
+            "metric": "RF_LEVEL",
+            "label": "RF A"
+          },
+          {
+            "type": "meter",
+            "bind": "meters.rf2",
+            "metric": "RF_LEVEL",
+            "label": "RF B"
+          },
+          {
+            "type": "meter",
+            "bind": "meters.af",
+            "metric": "AUDIO_LEVEL",
+            "label": "AF"
+          },
+          {
+            "type": "meter",
+            "bind": "meters.lqi",
+            "metric": "QUALITY",
+            "label": "Q"
+          },
+          {
+            "type": "value",
+            "bind": "frequency",
+            "format": "frequency",
+            "unit": "MHz"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.groupChannel",
+            "label": "Preset",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.txName",
+            "label": "Transmitter",
+            "format": "text"
+          },
+          {
+            "type": "battery",
+            "bind": "battery"
+          },
+          {
+            "type": "text",
+            "text": "Battery",
+            "region": "footer"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.alerts",
+            "label": "Alerts",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.band",
+            "label": "Band",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.encryption",
+            "label": "Encryption",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.txType",
+            "label": "Transmitter Type",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.txPower",
+            "label": "RF Power",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.txAtt",
+            "label": "Input Attenuation",
+            "format": "integer",
+            "unit": "dB",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.txInput",
+            "label": "Input Level",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "indicator",
+            "bind": "x.sony-dwx.txPhantom",
+            "label": "Phantom Power",
+            "tone": "warning",
+            "region": "detail"
+          },
+          {
+            "type": "indicator",
+            "bind": "x.sony-dwx.txSleep",
+            "label": "Transmitter Asleep",
+            "tone": "warning",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.batteryVolts",
+            "label": "Battery Voltage",
+            "format": "text",
+            "unit": "V",
+            "region": "detail"
+          },
+          {
+            "type": "indicator",
+            "bind": "x.sony-dwx.rfRemote",
+            "label": "Cross Remote",
+            "tone": "success",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.outputLevel",
+            "label": "Analog Output",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.ql",
+            "label": "Quality Level",
+            "format": "integer",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.txFirmware",
+            "label": "Transmitter Firmware",
+            "format": "text",
+            "region": "detail"
+          }
+        ],
+        "device": [
+          {
+            "type": "value",
+            "bind": "deviceName",
+            "label": "Receiver"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.model",
+            "label": "Model",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.firmware",
+            "label": "Firmware",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.region",
+            "label": "Region",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.ipAddress",
+            "label": "IP Address",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.wordSync",
+            "label": "Word Sync",
+            "format": "text"
+          },
+          {
+            "type": "indicator",
+            "bind": "connection.connected",
+            "label": "Link",
+            "tone": "success"
+          }
+        ]
+      }
+    },
+    {
+      "deviceTypeId": "plugin:sony-dwx/dwr-p01dn",
+      "manufacturer": {
+        "id": "sony",
+        "name": "Sony"
+      },
+      "model": {
+        "id": "dwr-p01dn",
+        "name": "DWR-P01DN",
+        "displayName": "Sony DWR-P01DN"
+      },
+      "family": {
+        "id": "sony-dwx",
+        "name": "DWX"
+      },
+      "capabilities": {
+        "meters": true,
+        "name": true,
+        "frequency": true,
+        "battery": true
+      },
+      "traits": {
+        "isReceiver": true,
+        "isRackDevice": false,
+        "channelCount": 2
+      },
+      "channelName": {
+        "maxLength": 16,
+        "uppercase": false,
+        "allowsSpaces": true,
+        "allowedChars": "^[\\x20-\\x7E]*$"
+      },
+      "layout": {
+        "meterStyle": "bar",
+        "channel": [
+          {
+            "type": "meter",
+            "bind": "meters.rf1",
+            "metric": "RF_LEVEL",
+            "label": "RF A"
+          },
+          {
+            "type": "meter",
+            "bind": "meters.rf2",
+            "metric": "RF_LEVEL",
+            "label": "RF B"
+          },
+          {
+            "type": "meter",
+            "bind": "meters.af",
+            "metric": "AUDIO_LEVEL",
+            "label": "AF"
+          },
+          {
+            "type": "meter",
+            "bind": "meters.lqi",
+            "metric": "QUALITY",
+            "label": "Q"
+          },
+          {
+            "type": "value",
+            "bind": "frequency",
+            "format": "frequency",
+            "unit": "MHz"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.groupChannel",
+            "label": "Preset",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.txName",
+            "label": "Transmitter",
+            "format": "text"
+          },
+          {
+            "type": "battery",
+            "bind": "battery"
+          },
+          {
+            "type": "text",
+            "text": "Battery",
+            "region": "footer"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.alerts",
+            "label": "Alerts",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.band",
+            "label": "Band",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.codecMode",
+            "label": "Codec Mode",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.encryption",
+            "label": "Encryption",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.txType",
+            "label": "Transmitter Type",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.txPower",
+            "label": "RF Power",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.txAtt",
+            "label": "Input Attenuation",
+            "format": "integer",
+            "unit": "dB",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.txInput",
+            "label": "Input Level",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "indicator",
+            "bind": "x.sony-dwx.txPhantom",
+            "label": "Phantom Power",
+            "tone": "warning",
+            "region": "detail"
+          },
+          {
+            "type": "indicator",
+            "bind": "x.sony-dwx.txSleep",
+            "label": "Transmitter Asleep",
+            "tone": "warning",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.batteryVolts",
+            "label": "Battery Voltage",
+            "format": "text",
+            "unit": "V",
+            "region": "detail"
+          },
+          {
+            "type": "indicator",
+            "bind": "x.sony-dwx.rfRemote",
+            "label": "Cross Remote",
+            "tone": "success",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.ql",
+            "label": "Quality Level",
+            "format": "integer",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.txFirmware",
+            "label": "Transmitter Firmware",
+            "format": "text",
+            "region": "detail"
+          }
+        ],
+        "device": [
+          {
+            "type": "value",
+            "bind": "deviceName",
+            "label": "Receiver"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.model",
+            "label": "Model",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.firmware",
+            "label": "Firmware",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.region",
+            "label": "Region",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.ipAddress",
+            "label": "IP Address",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.sony-dwx.wordSync",
+            "label": "Word Sync",
+            "format": "text"
+          },
+          {
+            "type": "indicator",
+            "bind": "connection.connected",
+            "label": "Link",
+            "tone": "success"
+          }
+        ]
+      }
+    }
+  ],
+  "deviceConfigFields": [
+    {
+      "id": "host",
+      "type": "textinput",
+      "label": "IP Address",
+      "required": true,
+      "help": "The receiver's IPv4 address, as shown in its network menu. Only needed when adding a receiver by hand; found receivers supply their own.",
+      "manualOnly": true
+    }
+  ],
+  "pluginConfigFields": [
+    {
+      "id": "broadcast",
+      "type": "checkbox",
+      "label": "Find Receivers Automatically",
+      "default": true,
+      "help": "Broadcasts a find request on every local network each time the device picker is open."
+    },
+    {
+      "id": "addresses",
+      "type": "textinput",
+      "label": "Receiver Addresses",
+      "default": "",
+      "help": "Comma-separated IP addresses to ask as well, for receivers on another subnet."
+    },
+    {
+      "id": "simulate",
+      "type": "checkbox",
+      "label": "Simulate Receivers",
+      "default": false,
+      "help": "Adds one simulated receiver of each model (DWR-R03D, R02DN, R02D, R01D and P01DN) to the device picker, for trying the plugin with no receiver attached."
+    }
+  ],
+  "stateKeys": [
+    "deviceName",
+    "connection",
+    "deviceProperties",
+    "channelName",
+    "frequency",
+    "meters",
+    "battery",
+    "txPower",
+    "channelStatus",
+    "transmitterInfo",
+    {
+      "key": "x.sony-dwx.model",
+      "scope": "device",
+      "op": "replace"
+    },
+    {
+      "key": "x.sony-dwx.wordSync",
+      "scope": "device",
+      "op": "replace"
+    },
+    {
+      "key": "x.sony-dwx.antennaPower",
+      "scope": "device",
+      "op": "replace"
+    },
+    {
+      "key": "x.sony-dwx.settingLock",
+      "scope": "device",
+      "op": "replace"
+    },
+    {
+      "key": "x.sony-dwx.ipAddress",
+      "scope": "device",
+      "op": "replace"
+    },
+    {
+      "key": "x.sony-dwx.diversity",
+      "scope": "device",
+      "op": "replace"
+    },
+    {
+      "key": "x.sony-dwx.firmware",
+      "scope": "device",
+      "op": "replace"
+    },
+    {
+      "key": "x.sony-dwx.region",
+      "scope": "device",
+      "op": "replace"
+    },
+    {
+      "key": "x.sony-dwx.band",
+      "scope": "channel",
+      "op": "merge"
+    },
+    {
+      "key": "x.sony-dwx.groupChannel",
+      "scope": "channel",
+      "op": "merge"
+    },
+    {
+      "key": "x.sony-dwx.codecMode",
+      "scope": "channel",
+      "op": "merge"
+    },
+    {
+      "key": "x.sony-dwx.encryption",
+      "scope": "channel",
+      "op": "merge"
+    },
+    {
+      "key": "x.sony-dwx.outputLevel",
+      "scope": "channel",
+      "op": "merge"
+    },
+    {
+      "key": "x.sony-dwx.unbalancedAtt",
+      "scope": "channel",
+      "op": "merge"
+    },
+    {
+      "key": "x.sony-dwx.groundLift",
+      "scope": "channel",
+      "op": "merge"
+    },
+    {
+      "key": "x.sony-dwx.ql",
+      "scope": "channel",
+      "op": "merge"
+    },
+    {
+      "key": "x.sony-dwx.alerts",
+      "scope": "channel",
+      "op": "merge"
+    },
+    {
+      "key": "x.sony-dwx.rfRemote",
+      "scope": "channel",
+      "op": "merge"
+    },
+    {
+      "key": "x.sony-dwx.txName",
+      "scope": "channel",
+      "op": "merge"
+    },
+    {
+      "key": "x.sony-dwx.txType",
+      "scope": "channel",
+      "op": "merge"
+    },
+    {
+      "key": "x.sony-dwx.txPower",
+      "scope": "channel",
+      "op": "merge"
+    },
+    {
+      "key": "x.sony-dwx.txPowerMode",
+      "scope": "channel",
+      "op": "merge"
+    },
+    {
+      "key": "x.sony-dwx.txAtt",
+      "scope": "channel",
+      "op": "merge"
+    },
+    {
+      "key": "x.sony-dwx.txInput",
+      "scope": "channel",
+      "op": "merge"
+    },
+    {
+      "key": "x.sony-dwx.txPhantom",
+      "scope": "channel",
+      "op": "merge"
+    },
+    {
+      "key": "x.sony-dwx.txSleep",
+      "scope": "channel",
+      "op": "merge"
+    },
+    {
+      "key": "x.sony-dwx.batteryVolts",
+      "scope": "channel",
+      "op": "merge"
+    },
+    {
+      "key": "x.sony-dwx.txFirmware",
+      "scope": "channel",
+      "op": "merge"
+    },
+    {
+      "key": "x.sony-dwx.bandBlock",
+      "scope": "device",
+      "op": "replace"
+    },
+    {
+      "key": "x.sony-dwx.antennaAttA",
+      "scope": "device",
+      "op": "replace"
+    },
+    {
+      "key": "x.sony-dwx.antennaAttB",
+      "scope": "device",
+      "op": "replace"
+    },
+    {
+      "key": "x.sony-dwx.antennaAttC",
+      "scope": "device",
+      "op": "replace"
+    },
+    {
+      "key": "x.sony-dwx.antennaAttD",
+      "scope": "device",
+      "op": "replace"
+    },
+    {
+      "key": "x.sony-dwx.qlSensitivity",
+      "scope": "device",
+      "op": "replace"
+    },
+    {
+      "key": "x.sony-dwx.delayAdjust",
+      "scope": "device",
+      "op": "replace"
+    },
+    {
+      "key": "x.sony-dwx.monitoringMode",
+      "scope": "device",
+      "op": "replace"
+    },
+    {
+      "key": "x.sony-dwx.suboutSelect",
+      "scope": "device",
+      "op": "replace"
+    },
+    {
+      "key": "x.sony-dwx.outputSwap",
+      "scope": "device",
+      "op": "replace"
+    },
+    {
+      "key": "x.sony-dwx.ipMode",
+      "scope": "device",
+      "op": "replace"
+    },
+    {
+      "key": "x.sony-dwx.networkMode",
+      "scope": "device",
+      "op": "replace"
+    },
+    {
+      "key": "x.sony-dwx.group",
+      "scope": "channel",
+      "op": "merge"
+    },
+    {
+      "key": "x.sony-dwx.presetChannel",
+      "scope": "channel",
+      "op": "merge"
+    },
+    {
+      "key": "x.sony-dwx.unitBand",
+      "scope": "device",
+      "op": "replace"
+    }
+  ]
+}
