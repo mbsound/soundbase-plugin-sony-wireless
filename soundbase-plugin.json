@@ -2,7 +2,7 @@
   "manifestVersion": 1,
   "id": "sony-dwx",
   "name": "Sony DWX Digital Wireless",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "license": "MIT",
   "platforms": [
     "darwin-arm64",
@@ -1180,12 +1180,6 @@
             "type": "value",
             "bind": "x.sony-dwx.ipAddress",
             "label": "IP Address",
-            "format": "text"
-          },
-          {
-            "type": "value",
-            "bind": "x.sony-dwx.wordSync",
-            "label": "Word Sync",
             "format": "text"
           },
           {

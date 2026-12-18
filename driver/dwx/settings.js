@@ -166,10 +166,12 @@ export function buildSettings({ identity, plan, status }) {
     add({ id, scope: 'channel', label, group, value, key, read: (st, i) => read(st.channels[i], st), write, ...extra });
   const enumOf = (options) => ({ type: 'enum', options: options.filter((o) => o != null) });
   const pick = (options, value, what) => {
-    const i = options.indexOf(value);
+    const i = typeof value === 'string' ? options.indexOf(value) : -1;
     if (i < 0) throw bad(`${what} must be one of: ${options.filter((o) => o != null).join(', ')}`);
     return i;
   };
+  // a number, or text that is one; not null, '' or a boolean (Number() reads those as 0 or 1)
+  const num = (v) => (typeof v === 'number' ? v : typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN);
   const byteSetting = (op, labels, what) => async ({ unit }, value, ch = 0) => unit.setByte(op, pick(labels, value, what), ch);
   const meta = (ctx, ch) => {
     const m = ctx.status?.channels?.[ch - 1]?.meta;
@@ -247,9 +249,13 @@ export function buildSettings({ identity, plan, status }) {
   const fMin = ranges.length ? Math.min(...ranges.map((r) => r.min)) : 470;
   const fMax = ranges.length ? Math.max(...ranges.map((r) => r.max)) : 714;
   chan('frequency', 'Frequency', undefined, { type: 'number', min: fMin, max: fMax, step: 0.125, unit: 'MHz' }, 'frequency', (c) => (c.rx ? frequencyOf(plan, c.rx.bandCode, c.rx.group, c.rx.channel) ?? 0 : 0), async ({ unit, status: st }, v, ch) => {
-    const n = Number(v);
+    const n = num(v);
     if (!Number.isFinite(n)) throw bad('the frequency is a number in MHz');
-    return unit.setGroupChannel(ch, tuneTarget(plan, st?.channels?.[ch - 1]?.rx, n, perChannelBand ? allowedBands(plan, st?.common) : st?.common?.bandCode != null ? [st.common.bandCode] : null));
+    const rx = st?.channels?.[ch - 1]?.rx;
+    let allowed = perChannelBand ? allowedBands(plan, st?.common) : st?.common?.bandCode != null ? [st.common.bandCode] : null;
+    // while the band is locked a frequency stays in the band the channel is on
+    if (perChannelBand && rx && bandLocked(st?.common, identity?.modelCode)) allowed = [rx.bandCode];
+    return unit.setGroupChannel(ch, tuneTarget(plan, rx, n, allowed));
   });
   // Frequency first, then the label, so Preset sits under Frequency in the two-column panel
   if (traits.channelLabel) {
@@ -298,6 +304,7 @@ export function buildSettings({ identity, plan, status }) {
       if (g == null) throw refuse(`group ${v} does not exist in band ${bandOf(plan, rx.bandCode)?.name ?? rx.bandCode}`);
       const here = frequencyOf(plan, rx.bandCode, rx.group, rx.channel) ?? 0;
       const list = channelsOf(plan, rx.bandCode, g);
+      if (!list.length) throw refuse(`group ${v} has no channels in band ${bandOf(plan, rx.bandCode)?.name ?? rx.bandCode}`);
       const best = list.reduce((a, c) => (Math.abs(c[1] / 1000 - here) < Math.abs(a[1] / 1000 - here) ? c : a), list[0]);
       return unit.setGroupChannel(ch, { band: rx.bandCode, group: g, number: best[0] });
     });
@@ -305,7 +312,7 @@ export function buildSettings({ identity, plan, status }) {
     let maxCh = 0;
     for (const b of Object.values(plan.bands)) for (const g of Object.values(b.groups)) for (const c of g.ch) maxCh = Math.max(maxCh, c[0]);
     chan('presetChannel', 'Channel', 'rf', { type: 'number', min: 0, max: maxCh, step: 1 }, 'x.sony-dwx.presetChannel', (c) => c.rx?.channel ?? 0, async ({ unit, status: st }, v, ch) => {
-      const n = Math.round(Number(v));
+      const n = Math.round(num(v));
       if (!Number.isFinite(n)) throw bad('the channel is a number');
       const rx = st?.channels?.[ch - 1]?.rx;
       if (!rx) throw refuse('the channel is not reporting its tuning');
@@ -349,7 +356,7 @@ export function buildSettings({ identity, plan, status }) {
   });
   chan('txAtt', 'Input Attenuation', 'transmitter', { type: 'number', min: 0, max: 48, step: 3, unit: 'dB' }, 'x.sony-dwx.txAtt', (c) => (linked(c) ? c.meta.att : 0), async (ctx, v, ch) => {
     const m = meta(ctx, ch);
-    const n = Number(v);
+    const n = num(v);
     if (!Number.isFinite(n)) throw bad('the attenuation is a number in dB');
     const lim = transmitterLimits(m.transmitter)?.att ?? { min: 0, max: 48, step: 3 };
     return ctx.unit.setByte(OP.txAtt, Math.min(lim.max, Math.max(lim.min, Math.round(n / lim.step) * lim.step)), ch);

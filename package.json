@@ -1,6 +1,6 @@
 {
   "name": "soundbase-plugin-sony-wireless",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "SoundBase plugin: Sony DWX digital wireless receivers (DWR-R03D, DWR-R02D, DWR-R02DN, DWR-R01D, DWR-P01DN).",
   "author": {
     "name": "Matt Bell",

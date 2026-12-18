@@ -22,6 +22,8 @@ export const MODELS = Object.freeze({
 
 export const NAME_BYTES = 16;
 const DEFAULT_POLL_MS = 100;
+/** This many status reads in a row without a usable reply and the session counts as lost. */
+const MAX_FAILED_POLLS = 3;
 
 const TRANSMITTERS = JSON.parse(readFileSync(new URL('../data/transmitters.json', import.meta.url), 'utf8'));
 
@@ -53,6 +55,8 @@ export class DwrReceiver extends EventEmitter {
     this.status = null;
     this.timer = null;
     this.closed = false;
+    this.opened = false;
+    this.failedPolls = 0;
   }
 
   get channelCount() {
@@ -73,6 +77,8 @@ export class DwrReceiver extends EventEmitter {
       this.identity = { modelCode, model: model.name, modelId: model.id, destination, firmware: version };
       this.plan = planFor(modelCode, destination);
       await this.poll();
+      if (this.closed) throw new DwxError(`the connection to ${this.host} closed`);
+      this.opened = true;
       this.schedule();
       return this.identity;
     } catch (err) {
@@ -86,8 +92,16 @@ export class DwrReceiver extends EventEmitter {
     this.timer = setTimeout(async () => {
       try {
         await this.poll();
+        this.failedPolls = 0;
       } catch (err) {
-        if (!(err instanceof DwxError) || this.closed) return;
+        if (this.closed) return;
+        this.failedPolls += 1;
+        // a unit that stops answering (or answers something unreadable) keeps its TCP
+        // connection open, so nothing else would notice
+        if (this.failedPolls >= MAX_FAILED_POLLS) {
+          this.lose(err);
+          return;
+        }
       }
       this.schedule();
     }, this.pollMs);
@@ -140,8 +154,10 @@ export class DwrReceiver extends EventEmitter {
 
   lose(err) {
     if (this.closed) return;
+    const wasOpen = this.opened;
     this.close();
-    this.emit('lost', err);
+    // while opening, open() itself reports the failure
+    if (wasOpen) this.emit('lost', err);
   }
 
   close() {

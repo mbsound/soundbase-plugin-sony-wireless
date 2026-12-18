@@ -9,7 +9,7 @@
 
 import { HttpError } from '@soundbase/plugin-shell';
 import { DwrReceiver, MODELS } from './driver/dwx/receiver.js';
-import { DwxClient } from './driver/dwx/client.js';
+import { DwxClient, DwxError } from './driver/dwx/client.js';
 import { OP } from './driver/dwx/frame.js';
 import { findUnits } from './driver/dwx/discovery.js';
 import { LABELS, afToDb, rssiToDbm, qlPercent, CHANNELS } from './driver/dwx/status.js';
@@ -111,6 +111,9 @@ export const getSimulator = (id = SIM_DEVICE_ID) => simulators.get(id) ?? null;
 
 let lastFind = { at: 0, hosts: [], pending: null };
 const probes = new Map(); // host -> { at, result, pending }
+// Receivers with an open session, host -> model code. Discovery lists these as they
+// are, without opening a second session to ask what they are.
+const sessions = new Map();
 
 /** Ask one receiver which model it is. Resolves { modelCode } or null; never throws. */
 export async function probe(host, client = {}) {
@@ -173,7 +176,7 @@ export async function discoverDevices(pluginConfig = {}) {
   const hosts = new Set(pluginConfig.broadcast === false ? [] : findCached());
   for (const h of String(pluginConfig.addresses ?? '').split(/[,\s]+/)) if (isIpv4(h)) hosts.add(h);
   for (const host of hosts) {
-    const unit = probeCached(host);
+    const unit = sessions.has(host) ? { modelCode: sessions.get(host) } : probeCached(host);
     const model = unit && MODELS[unit.modelCode];
     if (!model) continue;
     found.push({
@@ -274,6 +277,8 @@ export function createMonitoringAdapter(device, pluginConfig = {}) {
   let warningTimer = null;
   let identity = null;
   let settings = [];
+  let sessionHost = null;
+  let writes = Promise.resolve(); // one change at a time, each working from the status the last one left
 
   const adapter = {
     onState: null,
@@ -282,7 +287,15 @@ export function createMonitoringAdapter(device, pluginConfig = {}) {
 
     async open() {
       closed = false;
-      await connect();
+      try {
+        await connect();
+      } catch (err) {
+        // the host does not close an adapter whose open failed
+        closed = true;
+        clearTimeout(reconnectTimer);
+        clearTimeout(warningTimer);
+        throw err;
+      }
       return {
         channelCount: CHANNELS,
         properties: toProperties(settings),
@@ -297,29 +310,43 @@ export function createMonitoringAdapter(device, pluginConfig = {}) {
       clearTimeout(warningTimer);
       unit?.close();
       unit = null;
+      forgetSession();
     },
 
-    async setProperty(command) {
-      const { propertyId, channelIndex, value } = command ?? {};
-      if (!unit || unit.closed) throw new HttpError(503, 'device_unavailable', 'the receiver is offline; the change was not sent');
-      const setting = settings.find((s) => s.id === propertyId);
-      if (!setting) throw new HttpError(400, 'bad_request', `unknown property ${propertyId}`);
-      if (!setting.write) throw new HttpError(400, 'bad_request', `${setting.label} is read-only; it is set on the receiver itself`);
-      let ch = 0;
-      if (setting.scope === 'channel') {
-        ch = Number(channelIndex);
-        if (!Number.isInteger(ch) || ch < 1 || ch > CHANNELS) throw new HttpError(400, 'bad_request', `channel ${channelIndex} does not exist on this receiver`);
-      }
-      try {
-        const status = await setting.write({ unit, plan: unit.plan, status: unit.status }, value, ch);
-        reportStatus(emit, status, settings);
-      } catch (err) {
-        if (err instanceof HttpError) throw err;
-        if (err instanceof SettingError) throw new HttpError(err.status, err.code, err.message);
-        throw new HttpError(409, 'refused', err.message);
-      }
+    setProperty(command) {
+      const run = () => applyProperty(command);
+      const result = writes.then(run, run);
+      writes = result.catch(() => {});
+      return result;
     },
   };
+
+  async function applyProperty(command) {
+    const { propertyId, channelIndex, value } = command ?? {};
+    if (!unit || unit.closed) throw new HttpError(503, 'device_unavailable', 'the receiver is offline; the change was not sent');
+    const setting = settings.find((s) => s.id === propertyId);
+    if (!setting) throw new HttpError(400, 'bad_request', `unknown property ${propertyId}`);
+    if (!setting.write) throw new HttpError(400, 'bad_request', `${setting.label} is read-only; it is set on the receiver itself`);
+    let ch = 0;
+    if (setting.scope === 'channel') {
+      ch = Number(channelIndex);
+      if (!Number.isInteger(ch) || ch < 1 || ch > CHANNELS) throw new HttpError(400, 'bad_request', `channel ${channelIndex} does not exist on this receiver`);
+    }
+    try {
+      const status = await setting.write({ unit, plan: unit.plan, status: unit.status }, value, ch);
+      reportStatus(emit, status, settings);
+    } catch (err) {
+      if (err instanceof HttpError) throw err;
+      if (err instanceof SettingError) throw new HttpError(err.status, err.code, err.message);
+      if (err instanceof DwxError && !err.refused) throw new HttpError(503, 'device_unavailable', err.message);
+      throw new HttpError(409, 'refused', err.message);
+    }
+  }
+
+  function forgetSession() {
+    if (sessionHost && sessions.get(sessionHost) != null) sessions.delete(sessionHost);
+    sessionHost = null;
+  }
 
   function emit(key, value) {
     if (!closed) adapter.onState?.(key, value);
@@ -330,16 +357,28 @@ export function createMonitoringAdapter(device, pluginConfig = {}) {
   }
 
   async function connect() {
+    // a simulated receiver added earlier is opened before the picker next runs discovery
+    if (pluginConfig?.simulate === true && String(device?.id).startsWith('sim:')) await ensureSimulators();
     const addr = resolveAddress(device);
     const r = new DwrReceiver({ host: addr.host, client: addr.client });
-    r.on('status', (s) => reportStatus(emit, s, settings));
-    r.on('lost', (err) => onLost(err));
-    identity = await r.open();
+    // only the current session speaks for the device
+    r.on('status', (s) => {
+      if (unit === r) reportStatus(emit, s, settings);
+    });
+    r.on('lost', (err) => {
+      if (unit === r) onLost(err);
+    });
+    const id = await r.open();
     if (closed) {
       r.close();
       return;
     }
+    identity = id;
     unit = r;
+    if (!String(device?.id).startsWith('sim:')) {
+      sessionHost = addr.host;
+      sessions.set(sessionHost, identity.modelCode);
+    }
     attempt = 0;
     offlineSince = null;
     clearTimeout(warningTimer);
@@ -360,6 +399,7 @@ export function createMonitoringAdapter(device, pluginConfig = {}) {
   function onLost(err) {
     if (closed) return;
     unit = null;
+    forgetSession();
     emit('connection', { connected: false });
     offlineSince ??= Date.now();
     clearTimeout(warningTimer);

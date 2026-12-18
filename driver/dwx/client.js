@@ -67,9 +67,16 @@ export class DwxClient extends EventEmitter {
       let tries = 0;
       let timer = null;
       let lastError = null;
+      let done = false;
       const finish = (err, frame) => {
+        if (done) return;
+        done = true;
         clearTimeout(timer);
-        sock.close();
+        try {
+          sock.close();
+        } catch {
+          // already closed
+        }
         if (err) reject(err);
         else resolve(frame);
       };
@@ -115,6 +122,12 @@ export class DwxClient extends EventEmitter {
       }, connectTimeoutMs);
       socket.once('connect', () => {
         clearTimeout(timer);
+        if (this.closed) {
+          // closed while connecting: do not hold the unit's session
+          socket.destroy();
+          reject(new DwxError('closed'));
+          return;
+        }
         this.socket = socket;
         this.reader.reset();
         socket.on('data', (chunk) => this.onData(chunk));
@@ -157,6 +170,8 @@ export class DwxClient extends EventEmitter {
         }
         const timer = setTimeout(() => {
           if (this.waiting?.timer === timer) this.waiting = null;
+          // whatever part of a reply did arrive is stale now
+          this.reader.reset();
           reject(new DwxError(`${this.host} did not answer opcode 0x${op.toString(16)}`));
         }, this.options.timeoutMs);
         this.waiting = { op, resolve, reject, timer };
