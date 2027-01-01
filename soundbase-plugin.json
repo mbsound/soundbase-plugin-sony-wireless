@@ -2,7 +2,7 @@
   "manifestVersion": 1,
   "id": "sony-dwx",
   "name": "Sony DWX Digital Wireless",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "license": "MIT",
   "platforms": [
     "darwin-arm64",
@@ -39,7 +39,11 @@
       "deviceTypeId": "plugin:sony-dwx/dwr-r03d",
       "manufacturer": {
         "id": "sony",
-        "name": "Sony"
+        "name": "Sony",
+        "logo": {
+          "light": "logos/sony-light.svg",
+          "dark": "logos/sony-dark.svg"
+        }
       },
       "model": {
         "id": "dwr-r03d",
@@ -270,7 +274,11 @@
       "deviceTypeId": "plugin:sony-dwx/dwr-r02d",
       "manufacturer": {
         "id": "sony",
-        "name": "Sony"
+        "name": "Sony",
+        "logo": {
+          "light": "logos/sony-light.svg",
+          "dark": "logos/sony-dark.svg"
+        }
       },
       "model": {
         "id": "dwr-r02d",
@@ -501,7 +509,11 @@
       "deviceTypeId": "plugin:sony-dwx/dwr-r02dn",
       "manufacturer": {
         "id": "sony",
-        "name": "Sony"
+        "name": "Sony",
+        "logo": {
+          "light": "logos/sony-light.svg",
+          "dark": "logos/sony-dark.svg"
+        }
       },
       "model": {
         "id": "dwr-r02dn",
@@ -739,7 +751,11 @@
       "deviceTypeId": "plugin:sony-dwx/dwr-r01d",
       "manufacturer": {
         "id": "sony",
-        "name": "Sony"
+        "name": "Sony",
+        "logo": {
+          "light": "logos/sony-light.svg",
+          "dark": "logos/sony-dark.svg"
+        }
       },
       "model": {
         "id": "dwr-r01d",
@@ -970,7 +986,11 @@
       "deviceTypeId": "plugin:sony-dwx/dwr-p01dn",
       "manufacturer": {
         "id": "sony",
-        "name": "Sony"
+        "name": "Sony",
+        "logo": {
+          "light": "logos/sony-light.svg",
+          "dark": "logos/sony-dark.svg"
+        }
       },
       "model": {
         "id": "dwr-p01dn",
